@@ -1,0 +1,10 @@
+
+dotenv
+langchain
+langchain-groq
+langgraph
+pymupdf
+pypdf
+cohere
+langchain_text_splitters
+langchain_huggingface
