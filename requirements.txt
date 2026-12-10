@@ -1,8 +1,9 @@
-dot  env
+dotenv
 langchain
 langchain-groq
 langgraph
 pymupdf
 pypdf
 cohere
-
+huggingface
+langchain-cohere
