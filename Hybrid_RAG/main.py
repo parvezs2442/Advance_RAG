@@ -82,3 +82,52 @@ for i, vector in enumerate(vectors):
 
 qdrant_client.upsert(collection_name=COLLECTION, points=points)
 print("Data stored in DB")
+
+
+#hybrid search implementation
+
+def hybrid_search(query, k=5):
+    q_vec = embeddings.embed_query(query)
+
+    records = qdrant_client.query_points(
+        collection_name=COLLECTION,
+        prefetch=[
+            models.Prefetch(
+                query=q_vec,
+                using="dense",
+                limit=20
+            ),
+            models.Prefetch(
+                query=models.Document(
+                    text=query,
+                    model="Qdrant/bm25"
+                ),
+                using="bm25",
+                limit=20
+            )
+        ],
+        query=models.FusionQuery(
+            fusion=models.Fusion.RRF
+        ),
+        limit=k,
+        with_payload=True
+    )
+
+    return records.points
+
+query = "What is the topic of this document"
+relevant_chunks = hybrid_search(query)
+
+context =""
+for chunk in relevant_chunks:
+    context += chunk.payload.get("text") + "\n"
+
+#system prompt
+prompt = f"""
+        You are a RAG Assistant that give answers on the user's query , You only give answers from the context you have
+        context ={context}
+        query ={query}
+
+"""
+result = llm.invoke(prompt)
+print(result.content[0]["text"])
